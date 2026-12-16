@@ -1,0 +1,10 @@
+{
+  "members": {"ada": ["A","B"], "ben":["A"], "cy":["B"]},
+  "leaders": {"A":"ada","B":"cy"},
+  "next_leader": "ben",
+  "secrets": {"A":"amber-1","B":"blue-1"},
+  "next_secret":"amber-2",
+  "fallback":"wait",
+  "rounds":2,
+  "orders": []
+}

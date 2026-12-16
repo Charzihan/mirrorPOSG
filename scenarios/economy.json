@@ -1,0 +1,3 @@
+{
+  "accounts": {"ada": 5, "ben": 5}, "stock": 1, "price": 5, "fallback": "wait"
+}

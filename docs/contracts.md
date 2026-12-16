@@ -1,0 +1,36 @@
+# Level 1 contracts
+
+The [typed definitions](../packages/core/src/mirrorposg_core/messages.py) are in-process Python values. All four ports use contract version 1. [Complete JSON examples](messages.json) show all four environment messages for one market phase and are checked against the live provider by the test suite. JSON here illustrates values and the local persistence encoding. No transport is required.
+
+## Ports
+
+| Contract | Caller and obligations |
+| --- | --- |
+| EnvironmentPort | The core calls asynchronous `open(identity, checkpoint)`, `next_frame()`, `submit(batch)`, `reconcile(key)` and `close()`. Synchronous `version()` and `checkpoint()` identify the current world and return an opaque restore token. The provider owns feasibility and deduplication. |
+| ControlPort | The runner calls `start(restore=False)`, `step`, `run`, `recover`, `close` asynchronously. `inspect`, `pause` and `resume` are synchronous. Status inspection is privileged. |
+| PersistencePort | `save(session, timeline, expected_cursor, checkpoint, records)` atomically replaces bytes and appends zero or more records in order. A cursor mismatch raises ValueError and leaves both intact. `load` returns bytes or None, `cursor` counts records and `read(after=n)` skips the first n. The owner closes the store after all users finish. |
+| InferencePort | Only the typed signature `infer(InferenceInput) -> InferenceOutput` is defined. A future policy could wrap it with an authorized context and return a decision. A future API could call ControlPort in the same process. Neither subsystem is implemented or needed. |
+
+The independent `DecisionPolicy.decide(context)` coroutine returns an AgentDecision. Use Scripted for a local function, Fixed for a deterministic test action, or SeededRandom for a menu sample. The policy receives the job, frame key, authorized observation and menu, that actor's cognition, and a per-job seed. No raw snapshot, grants, provider, store or controller is passed.
+
+## Environment messages
+
+Each family carries integer `contract=1`. The world version is a separate, monotonically increasing integer starting at zero. IDs are stable strings. A FrameKey consists of session and timeline identity, input version, positive round, phase and batch ID. Batch IDs are unique within a timeline. Decision IDs are scoped to a key. Identifiers and phases carried in a policy's key and job are public correlation data. Providers must never encode secret facts in them.
+
+1. **EnvironmentCapabilities** declares provider identity, supported plan, clock authority, pause support, restricted-view support and role names. Only `native/core/true` and `external/game/false` are supported. Unsupported contracts, unknown declared roles, bad grants, mismatched policy registrations and invalid settings fail setup.
+2. **DecisionContext** supplies the key, privileged snapshot, ordered eligible jobs, action spaces keyed by decision ID, optional per-actor visibility bounds and optional monotonic deadline. Each actor has one job or distinct membership jobs, never both in one frame. A membership job must refer to a real membership. The actor must be registered. A Terminal signal with the current identity, version and nonempty reason can end the run instead. Missing or duplicate jobs, stale versions, regressing rounds, bad indices and undeclared fields fail before policy invocation.
+3. **DecisionBatch** echoes the key and deadline. One Submission per expected job, in frame order, marks approved, denied or missing. A proposal binds the same key and job to an Action with operation, optional group and target, and named scalar arguments. Denials retain a well-formed attempted proposal for audit. Malformed returns may have no proposal. Only approved actions may execute as proposed. Reasons include binding, forbidden, parameters, unadvertised, malformed, policy_error and deadline.
+4. **ExecutionOutcome** echoes the input key and returns one ordered Receipt per job, a strictly newer resulting version and optional terminal reason. An executed action must match the approved proposal. Fallback carries the actual substitute. Failed and rejected receipts carry no action. Effects use the frame schema. Reward is a finite float and diagnosis is operator-only. The controller checks the whole outcome and provider version before publishing any cognitive change.
+
+## Schema and authorization
+
+Snapshot data consists of world fields, group and agent maps, participant facts, ordered events, rule fields, a path schema and an actor-to-candidate index. Participant facts hold active status, global roles and memberships with roles scoped to each group. Group and agent IDs are disjoint. Unknown role names also fail at each frame, including after role changes.
+
+Nested fields have identifier keys. Declare leaves such as `group.vault.code` or `world.data.map` as int, float, bool, str or a homogeneous sequence using the suffix `[]`. Strict checks distinguish booleans from integers and reject nonfinite numbers. Schema domains are agent, group, world, rule, event and effect. Empty containers reveal no fields. Sequence leaves are authorized as a unit. Use distinct named leaves for values with different permissions.
+
+- Every grant names an exact path, scope, optional phase and optional active flag. Matching prohibitions override grants. Unmatched requests are denied. World, rule and peer use public scope. Private agent fields use self scope. Group fields may be public or restricted to a membership. Only that group's roles join the actor's global roles for a group operation. Global group grants still require membership.
+- Map agent fields to `self.field` and `peer.field` separately. Event fields require an event grant and matching recipient or visible group when specified. Effect fields and `reward.value` require self grants. Diagnosis and raw outcome arguments never enter memory. Each actor knows the disposition of its own job. The actual operation is remembered only if present in its authorized menu.
+- Provider views are an additional allowlist. An absent actor in a supplied map has no access. Require each leaf or operation path plus `peer:ID` and `group:ID` for referenced entities. Independent world, group and peer selectors accept None for all authorized fields, an empty tuple for none or relative leaf paths. With a peer bound, only indexed candidates are filtered, then sorted by ID and truncated. An absent index gives no bounded candidates.
+- An option declares operation, public/self/group scope, optional group, optional target and named parameter definitions. Targets must exist in the input frame and be visible or self. Group operations require visible group membership and the job's acting group if specified. Require `action.OP` and every `parameter.OP.NAME` grant before revealing the option, including its numeric constraints. Validate the same permissions again and require exact argument names, scalar types and inclusive numeric bounds. Resource availability and conflicts belong to the provider.
+
+These are information-flow rules for trusted in-process Python plugins. They do not sandbox arbitrary code. Scripts must use their input context, avoid shared mutable side effects and cooperate with asyncio cancellation. Checkpoints, replay records and traces are privileged operator data.

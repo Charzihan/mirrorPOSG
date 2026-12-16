@@ -1,0 +1,265 @@
+{
+  "EnvironmentCapabilities": {
+    "clock": "core",
+    "contract": 1,
+    "pausable": true,
+    "plan": "native",
+    "provider": "economy-v1",
+    "restricted_views": false,
+    "roles": [
+      "buyer"
+    ]
+  },
+  "DecisionContext": {
+    "contract": 1,
+    "deadline": null,
+    "jobs": [
+      {
+        "actor": "ada",
+        "decision": "0-ada",
+        "membership": null
+      },
+      {
+        "actor": "ben",
+        "decision": "0-ben",
+        "membership": null
+      }
+    ],
+    "key": {
+      "batch": "b0",
+      "identity": {
+        "session": "economy-42",
+        "timeline": "main"
+      },
+      "phase": "market",
+      "round": 1,
+      "version": 0
+    },
+    "snapshot": {
+      "agents": {
+        "ada": {
+          "balance": 5
+        },
+        "ben": {
+          "balance": 5
+        }
+      },
+      "events": [],
+      "groups": {},
+      "neighbors": {},
+      "people": {
+        "ada": {
+          "active": true,
+          "memberships": {},
+          "roles": [
+            "buyer"
+          ]
+        },
+        "ben": {
+          "active": true,
+          "memberships": {},
+          "roles": [
+            "buyer"
+          ]
+        }
+      },
+      "rules": {
+        "price": 5
+      },
+      "schema": {
+        "agent.balance": "int",
+        "effect.units": "int",
+        "rule.price": "int",
+        "world.stock": "int"
+      },
+      "world": {
+        "stock": 1
+      }
+    },
+    "spaces": {
+      "0-ada": {
+        "options": [
+          {
+            "group": null,
+            "operation": "buy",
+            "parameters": {
+              "units": {
+                "high": 1,
+                "kind": "int",
+                "low": 1
+              }
+            },
+            "scope": "public",
+            "target": null
+          },
+          {
+            "group": null,
+            "operation": "wait",
+            "parameters": {},
+            "scope": "public",
+            "target": null
+          }
+        ]
+      },
+      "0-ben": {
+        "options": [
+          {
+            "group": null,
+            "operation": "buy",
+            "parameters": {
+              "units": {
+                "high": 1,
+                "kind": "int",
+                "low": 1
+              }
+            },
+            "scope": "public",
+            "target": null
+          },
+          {
+            "group": null,
+            "operation": "wait",
+            "parameters": {},
+            "scope": "public",
+            "target": null
+          }
+        ]
+      }
+    },
+    "views": null
+  },
+  "DecisionBatch": {
+    "contract": 1,
+    "deadline": null,
+    "entries": [
+      {
+        "job": {
+          "actor": "ada",
+          "decision": "0-ada",
+          "membership": null
+        },
+        "proposal": {
+          "action": {
+            "arguments": {
+              "units": 1
+            },
+            "group": null,
+            "operation": "buy",
+            "target": null
+          },
+          "job": {
+            "actor": "ada",
+            "decision": "0-ada",
+            "membership": null
+          },
+          "key": {
+            "batch": "b0",
+            "identity": {
+              "session": "economy-42",
+              "timeline": "main"
+            },
+            "phase": "market",
+            "round": 1,
+            "version": 0
+          }
+        },
+        "reason": "",
+        "status": "approved"
+      },
+      {
+        "job": {
+          "actor": "ben",
+          "decision": "0-ben",
+          "membership": null
+        },
+        "proposal": {
+          "action": {
+            "arguments": {
+              "units": 1
+            },
+            "group": null,
+            "operation": "buy",
+            "target": null
+          },
+          "job": {
+            "actor": "ben",
+            "decision": "0-ben",
+            "membership": null
+          },
+          "key": {
+            "batch": "b0",
+            "identity": {
+              "session": "economy-42",
+              "timeline": "main"
+            },
+            "phase": "market",
+            "round": 1,
+            "version": 0
+          }
+        },
+        "reason": "",
+        "status": "approved"
+      }
+    ],
+    "key": {
+      "batch": "b0",
+      "identity": {
+        "session": "economy-42",
+        "timeline": "main"
+      },
+      "phase": "market",
+      "round": 1,
+      "version": 0
+    }
+  },
+  "ExecutionOutcome": {
+    "contract": 1,
+    "key": {
+      "batch": "b0",
+      "identity": {
+        "session": "economy-42",
+        "timeline": "main"
+      },
+      "phase": "market",
+      "round": 1,
+      "version": 0
+    },
+    "receipts": [
+      {
+        "actual": null,
+        "diagnosis": "infeasible",
+        "effects": {},
+        "job": {
+          "actor": "ada",
+          "decision": "0-ada",
+          "membership": null
+        },
+        "result": "rejected",
+        "reward": 0.0
+      },
+      {
+        "actual": {
+          "arguments": {
+            "units": 1
+          },
+          "group": null,
+          "operation": "buy",
+          "target": null
+        },
+        "diagnosis": "",
+        "effects": {
+          "units": 1
+        },
+        "job": {
+          "actor": "ben",
+          "decision": "0-ben",
+          "membership": null
+        },
+        "result": "executed",
+        "reward": 1.0
+      }
+    ],
+    "terminal": "market_closed",
+    "version": 1
+  }
+}

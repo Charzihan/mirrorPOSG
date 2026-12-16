@@ -1,0 +1,39 @@
+[project]
+name = "mirrorposg"
+version = "0.1.0"
+requires-python = ">=3.13"
+dependencies = ["mirrorposg-core", "mirrorposg-environment", "mirrorposg-persistence"]
+
+[tool.uv]
+cache-dir = ".uv-cache"
+
+[tool.uv.workspace]
+members = ["packages/*"]
+
+[tool.uv.sources]
+mirrorposg-core = { workspace = true }
+mirrorposg-environment = { workspace = true }
+mirrorposg-persistence = { workspace = true }
+
+[dependency-groups]
+dev = ["pytest>=8", "pytest-asyncio>=1", "hypothesis>=6", "ruff>=0.11", "pyright>=1.1.400", "nodejs-wheel-binaries>=22"]
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
+pythonpath = ["."]
+testpaths = ["tests"]
+
+[tool.pyright]
+include = ["packages", "benchmarks", "examples"]
+typeCheckingMode = "strict"
+pythonVersion = "3.13"
+venvPath = "."
+venv = ".venv"
+
+[tool.ruff]
+line-length = 100
+extend-exclude = [".uv-cache"]
+
+[tool.ruff.lint]
+extend-select = ["I"]

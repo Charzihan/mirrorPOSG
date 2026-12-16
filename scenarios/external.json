@@ -1,0 +1,8 @@
+{
+  "actors": ["fast", "late", "stale"],
+  "blocked": "stale",
+  "slow": "late",
+  "seconds": 2.0,
+  "fallback":"hold",
+  "hidden": "game-only-776"
+}
